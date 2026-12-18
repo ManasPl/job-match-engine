@@ -1,5 +1,4 @@
 import hashlib
-from collections.abc import Iterator
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -7,7 +6,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.collectors.base import RawPosting
-from app.db import SessionLocal, init_db
+from app.db import init_db
+from app.deps import get_db
+from app.label_api import router as label_router
 from app.models import Application, Posting, Stage, StageEvent, utcnow
 from app.pipeline.ingest import upsert
 from app.pipeline.normalize import dedupe_key
@@ -30,6 +31,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Job Match Engine", version="0.1.0", lifespan=lifespan)
+app.include_router(label_router)
 
 # Allowed stage moves. Rejected is reachable from anywhere; nothing leaves offer/rejected
 # except a correction back to the previous stage, which is handled by recording it as an event.
@@ -40,14 +42,6 @@ TRANSITIONS = {
     Stage.offer: set(),
     Stage.rejected: set(),
 }
-
-
-def get_db() -> Iterator[Session]:
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 def get_profile() -> Profile:

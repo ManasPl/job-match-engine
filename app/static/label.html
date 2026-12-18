@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label postings</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e3e2dd;
+          --apply:#1f7a4d; --stretch:#a86a00; --skip:#9a3434; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 20px; z-index:1; }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:8px; }
+  .bar > div { height:100%; background:var(--ink); width:0; transition:width .2s; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .counts span { margin-left:12px; color:var(--muted); }
+  main { max-width:860px; margin:0 auto; padding:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 24px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .meta { color:var(--muted); margin-bottom:12px; }
+  .meta a { color:inherit; }
+  .desc { white-space:pre-wrap; max-height:55vh; overflow:auto; border-top:1px solid var(--line); padding-top:12px; }
+  .current { font-weight:600; }
+  .actions { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); border-radius:8px; padding:10px 16px; cursor:pointer; }
+  button.l { color:#fff; border:none; min-width:120px; }
+  button.apply { background:var(--apply); } button.stretch { background:var(--stretch); } button.skip { background:var(--skip); }
+  button.chosen { outline:3px solid var(--ink); outline-offset:2px; }
+  input { font:inherit; flex:1; min-width:220px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
+  button.l kbd { color:var(--ink); }
+  kbd { font:12px ui-monospace, monospace; border:1px solid var(--line); border-radius:4px; padding:1px 5px; background:var(--bg); }
+  .hint { color:var(--muted); font-size:13px; margin-top:10px; }
+  .done { text-align:center; padding:60px 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <strong id="progress">Loading…</strong>
+    <div class="counts"><span id="c-apply"></span><span id="c-stretch"></span><span id="c-skip"></span></div>
+  </div>
+  <div class="bar"><div id="bar"></div></div>
+</header>
+<main id="main"></main>
+
+<script>
+const S = { keys: [], labels: {}, i: 0, item: null };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.json();
+}
+
+function header() {
+  const n = S.keys.length, done = Object.keys(S.labels).length;
+  $("progress").textContent = n ? `${done} of ${n} labelled · item ${Math.min(S.i + 1, n)}` : "Queue is empty";
+  $("bar").style.width = n ? (100 * done / n) + "%" : 0;
+  const count = (l) => Object.values(S.labels).filter(x => x === l).length;
+  $("c-apply").textContent = `apply ${count("apply")}`;
+  $("c-stretch").textContent = `stretch ${count("stretch")}`;
+  $("c-skip").textContent = `skip ${count("skip")}`;
+}
+
+async function show(i) {
+  S.i = Math.max(0, Math.min(i, S.keys.length));
+  header();
+  if (S.i >= S.keys.length) {
+    $("main").innerHTML = `<div class="card done"><h1>All labelled</h1><p>Labels are saved in <code>data/labels.jsonl</code>. Use ← to review.</p></div>`;
+    return;
+  }
+  try {
+    S.item = await api(`/label/posting/${S.keys[S.i]}`);
+  } catch (e) {
+    $("main").innerHTML = `<div class="card"><p>${esc(e.message)}</p><p class="hint">Press → to skip it.</p></div>`;
+    S.item = null; return;
+  }
+  const p = S.item;
+  $("main").innerHTML = `
+    <div class="card">
+      <h1>${esc(p.title)}</h1>
+      <div class="meta">${esc(p.company)} · ${esc(p.location || "location not given")}
+        ${p.url ? ` · <a href="${esc(p.url)}" target="_blank" rel="noopener">original posting</a>` : ""}</div>
+      <div class="desc">${esc(p.description)}</div>
+      <div class="actions">
+        <button class="l apply" data-l="apply">Apply <kbd>A</kbd></button>
+        <button class="l stretch" data-l="stretch">Stretch <kbd>S</kbd></button>
+        <button class="l skip" data-l="skip">Skip <kbd>K</kbd></button>
+        <input id="reason" placeholder="Reason (optional), e.g. 'wants 4 yrs' or 'Java-only'" value="${esc(p.reason)}">
+      </div>
+      <div class="actions">
+        <button id="prev">← Back</button><button id="next">Next →</button>
+      </div>
+      <p class="hint">Click the reason box to type; press <kbd>Esc</kbd> to leave it, or <kbd>Enter</kbd> to save it with the label already chosen.
+        Apply = you would send an application today. Stretch = worth it but a reach. Skip = not for you.</p>
+    </div>`;
+  document.querySelectorAll("button.l").forEach(b => {
+    b.classList.toggle("chosen", b.dataset.l === p.label);
+    b.onclick = () => choose(b.dataset.l);
+  });
+  $("prev").onclick = () => show(S.i - 1);
+  $("next").onclick = () => show(S.i + 1);
+  $("reason").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") e.target.blur();
+    if (e.key === "Enter" && S.item.label) { e.target.blur(); choose(S.item.label); }
+  });
+}
+
+async function choose(label) {
+  if (!S.item) return;
+  const reason = $("reason").value;
+  await api("/label", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ dedupe_key: S.item.dedupe_key, label, reason }) });
+  S.labels[S.item.dedupe_key] = label;
+  const next = S.keys.findIndex((k, j) => j > S.i && !S.labels[k]);
+  show(next === -1 ? S.keys.findIndex(k => !S.labels[k]) === -1 ? S.keys.length : S.keys.findIndex(k => !S.labels[k]) : next);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "a") choose("apply");
+  else if (k === "s") choose("stretch");
+  else if (k === "k") choose("skip");
+  else if (e.key === "ArrowLeft") show(S.i - 1);
+  else if (e.key === "ArrowRight") show(S.i + 1);
+});
+
+(async () => {
+  const q = await api("/label/queue");
+  S.keys = q.keys; S.labels = q.labels;
+  const first = S.keys.findIndex(k => !S.labels[k]);
+  show(first === -1 ? S.keys.length : first);
+})();
+</script>
+</body>
+</html>

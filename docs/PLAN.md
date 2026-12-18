@@ -6,7 +6,7 @@ Five portfolio projects, built in this order:
 
 | # | Project | Status | Why |
 | --- | --- | --- | --- |
-| 5 | **Job match engine** (this repo), classic vs Claude | Week 1 done | Useful now, smaller than #1, gives both an engineering story and an AI evaluation story |
+| 5 | **Job match engine** (this repo), classic vs Claude | Week 2 in progress | Useful now, smaller than #1, gives both an engineering story and an AI evaluation story |
 | 1 | Ride-sharing dispatch backend | Not started | The large backend piece: geospatial matching, concurrency, event-driven design |
 | 3 | Mini distributed task scheduler | Not started | Data-engineering roles: DAGs, locking, idempotency, worker failure recovery |
 | 2 | Web crawler and search engine | Not started | Reuses BM25 from this repo; robots.txt, rate limits, inverted index |
@@ -24,8 +24,9 @@ Existing repos that already cover part of this ground: `Job-FInder` (scheduled A
 - Application tracker with stage-transition rules and an append-only history; funnel endpoint.
 - 24 tests, run on SQLite and Postgres in CI; Docker Compose.
 
-**Week 2: labelled evaluation set**
-- Label 100 to 150 real postings as `apply`, `stretch` or `skip`, with a one-line reason. Store labels in `data/labels.jsonl` keyed by dedupe key.
+**Week 2: labelled evaluation set (in progress)**
+- Done: Ashby collector and 16 more companies (29 in total, about 4,300 postings); sampling command and a keyboard-driven labelling page.
+- Label 120 real postings as `apply`, `stretch` or `skip`, with a one-line reason. Store labels in `data/labels.jsonl` keyed by dedupe key.
 - `app/eval.py`: precision and recall for `apply`, confusion matrix across the three labels, Spearman correlation of score with label, latency per posting.
 - Tune the classic weights only on a training split; report on a held-out split.
 

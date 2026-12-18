@@ -13,7 +13,8 @@ The point of the project is the comparison: accuracy, speed and cost per posting
 
 ```
  Greenhouse API ─┐
- Lever API ──────┼─▶ collectors ─▶ normalize ─▶ extract ─▶ upsert (dedupe) ─▶ Postgres
+ Lever API ──────┤
+ Ashby API ──────┼─▶ collectors ─▶ normalize ─▶ extract ─▶ upsert (dedupe) ─▶ Postgres
  pasted postings ┘   (retry,       (HTML to     (skills,     by company +          │
                       backoff)      text)        years, pay)  title + city         │
                                                                                    ▼
@@ -22,7 +23,7 @@ The point of the project is the comparison: accuracy, speed and cost per posting
                                                                                     /funnel
 ```
 
-- **Collectors** use only the public, unauthenticated board APIs that Greenhouse and Lever publish for this purpose. No logins and no scraping of sites that forbid it.
+- **Collectors** use only the public, unauthenticated board APIs that Greenhouse, Lever and Ashby publish for this purpose. No logins and no scraping of sites that forbid it.
 - **De-duplication** hashes company, normalized title and normalized city, so reposts and cross-posts collapse to one row. Re-running a collection is idempotent.
 - **Stage history** is append-only (`stage_events`), so the funnel is computed from real transitions, and illegal moves such as `saved → offer` are rejected.
 
@@ -59,6 +60,17 @@ With Docker and Postgres:
 docker compose up -d db api                     # API on :8000, Postgres on :5434
 docker compose run --rm collect                 # one collection run
 ```
+
+## Labelling postings for evaluation
+
+```bash
+.venv/bin/python -m app.cli sample -n 120       # pick postings to label
+.venv/bin/uvicorn app.api:app                   # then open http://localhost:8000/label
+```
+
+The page shows one posting at a time. Press A (apply), S (stretch) or K (skip) and add an optional reason. Labels go to `data/labels.jsonl`; relabelling appends and the latest wins.
+
+The sample is drawn with a filter both versions share (India or open-remote location, technical title, not staff or manager level), not with either version's decision, so the test set does not favour one of them. It is spread across score bands and capped at 10 postings per company. The page never shows the engine's score, so it can't sway the labels.
 
 ## API
 

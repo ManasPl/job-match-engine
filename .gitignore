@@ -5,4 +5,5 @@ __pycache__/
 .env
 *.db
 profile.json
-data/labels.private.jsonl
+data/labels.jsonl
+data/label_queue.json

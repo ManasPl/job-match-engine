@@ -23,3 +23,12 @@ def test_parse_and_ingest_is_idempotent(fixture_json, session_factory):
         lv = s.scalar(select(Posting).where(Posting.source == "lever"))
         assert lv.min_years == 2 and lv.salary_lpa == 12
         assert {"bigquery", "etl", "node.js", "sql"} <= set(lv.skills)
+
+
+def test_parse_ashby_skips_unlisted_and_marks_remote(fixture_json):
+    from app.collectors import parse_ashby
+
+    raws = parse_ashby("Zed", "zed", fixture_json("ashby.json"))
+    assert [r.external_id for r in raws] == ["zed-u1", "zed-u3"]
+    assert raws[0].location == "Bengaluru / Pune"
+    assert raws[1].location == "India (Remote)"

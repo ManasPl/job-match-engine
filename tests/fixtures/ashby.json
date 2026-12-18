@@ -1,0 +1,8 @@
+{"jobs": [
+  {"id": "u1", "title": "Software Engineer, Backend", "location": "Bengaluru", "isListed": true, "isRemote": false,
+   "secondaryLocations": [{"location": "Pune"}], "jobUrl": "https://jobs.ashbyhq.com/z/u1",
+   "descriptionHtml": "<p>2+ years of experience with Python and Kafka.</p>"},
+  {"id": "u2", "title": "Hidden role", "location": "Remote", "isListed": false, "jobUrl": "", "descriptionHtml": ""},
+  {"id": "u3", "title": "Data Engineer", "location": "India", "isRemote": true, "isListed": true,
+   "jobUrl": "https://jobs.ashbyhq.com/z/u3", "descriptionHtml": "<p>Airflow, dbt, SQL</p>"}
+]}

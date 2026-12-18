@@ -11,5 +11,21 @@
   {"name": "CRED", "ats": "lever", "slug": "cred"},
   {"name": "MindTickle", "ats": "lever", "slug": "mindtickle"},
   {"name": "Zeta", "ats": "lever", "slug": "zeta"},
-  {"name": "Paytm", "ats": "lever", "slug": "paytm"}
+  {"name": "Paytm", "ats": "lever", "slug": "paytm"},
+  {"name": "Okta", "ats": "greenhouse", "slug": "okta"},
+  {"name": "MongoDB", "ats": "greenhouse", "slug": "mongodb"},
+  {"name": "Databricks", "ats": "greenhouse", "slug": "databricks"},
+  {"name": "Stripe", "ats": "greenhouse", "slug": "stripe"},
+  {"name": "InMobi", "ats": "greenhouse", "slug": "inmobi"},
+  {"name": "HackerRank", "ats": "greenhouse", "slug": "hackerrank"},
+  {"name": "GitLab", "ats": "greenhouse", "slug": "gitlab"},
+  {"name": "Twilio", "ats": "greenhouse", "slug": "twilio"},
+  {"name": "Elastic", "ats": "greenhouse", "slug": "elastic"},
+  {"name": "Samsara", "ats": "greenhouse", "slug": "samsara"},
+  {"name": "Coinbase", "ats": "greenhouse", "slug": "coinbase"},
+  {"name": "Meesho", "ats": "lever", "slug": "meesho"},
+  {"name": "FamPay", "ats": "lever", "slug": "fampay"},
+  {"name": "Sarvam AI", "ats": "ashby", "slug": "sarvam"},
+  {"name": "Atlan", "ats": "ashby", "slug": "atlan"},
+  {"name": "ClickHouse", "ats": "ashby", "slug": "clickhouse"}
 ]
