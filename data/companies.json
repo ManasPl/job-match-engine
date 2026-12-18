@@ -1,0 +1,15 @@
+[
+  {"name": "Moloco", "ats": "greenhouse", "slug": "moloco"},
+  {"name": "CommerceIQ", "ats": "greenhouse", "slug": "commerceiq"},
+  {"name": "Groww", "ats": "greenhouse", "slug": "groww"},
+  {"name": "Zenoti", "ats": "greenhouse", "slug": "zenoti"},
+  {"name": "Netskope", "ats": "greenhouse", "slug": "netskope"},
+  {"name": "Druva", "ats": "greenhouse", "slug": "druva"},
+  {"name": "Porter", "ats": "greenhouse", "slug": "porter"},
+  {"name": "Remote", "ats": "greenhouse", "slug": "remote"},
+  {"name": "Matillion", "ats": "lever", "slug": "matillion"},
+  {"name": "CRED", "ats": "lever", "slug": "cred"},
+  {"name": "MindTickle", "ats": "lever", "slug": "mindtickle"},
+  {"name": "Zeta", "ats": "lever", "slug": "zeta"},
+  {"name": "Paytm", "ats": "lever", "slug": "paytm"}
+]
