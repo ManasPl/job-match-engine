@@ -7,3 +7,4 @@ __pycache__/
 profile.json
 data/labels.jsonl
 data/label_queue.json
+data/reports/

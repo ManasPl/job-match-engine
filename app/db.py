@@ -9,7 +9,9 @@ class Base(DeclarativeBase):
 
 
 def make_engine(url: str = DATABASE_URL):
-    kwargs = {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}
+    # SQLite allows one writer at a time. The scheduler runs a collect task per job board in
+    # parallel, so wait up to 30 s for the write lock instead of failing at once.
+    kwargs = {"connect_args": {"check_same_thread": False, "timeout": 30}} if url.startswith("sqlite") else {}
     return create_engine(url, **kwargs)
 
 
